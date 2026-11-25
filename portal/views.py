@@ -121,9 +121,11 @@ def register_view(request):
 
 def login_view(request):
     if request.user.is_authenticated:
+        if request.user.is_staff or request.user.is_superuser:
+            return redirect('admin:index')
         return redirect('dashboard')
 
-    next_url = request.GET.get('next', 'dashboard')
+    next_url = request.GET.get('next', '')
 
     if request.method == 'POST':
         form = StyledLoginForm(request, data=request.POST)
@@ -131,7 +133,11 @@ def login_view(request):
             user = form.get_user()
             login(request, user)
             messages.success(request, f"Welcome back, {user.first_name or user.username}!")
-            return redirect(request.POST.get('next') or 'dashboard')
+            if request.POST.get('next'):
+                return redirect(request.POST.get('next'))
+            if user.is_staff or user.is_superuser:
+                return redirect('admin:index')
+            return redirect('dashboard')
         else:
             messages.error(request, "Invalid username or password.")
     else:

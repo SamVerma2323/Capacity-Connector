@@ -26,7 +26,10 @@
                     <div class="flex items-center space-x-3">
                         <span class="text-xs text-gray-300 hidden sm:inline-block">Signed in as <strong class="text-white">{{ user.username }}</strong></span>
                         {% if user.is_staff %}
-                            <a href="{% url 'admin:index' %}" class="text-xs bg-navy-light text-lime border border-lime/30 px-2.5 py-1.5 rounded hover:bg-lime hover:text-navy transition font-semibold">Admin</a>
+                            <a href="{% url 'admin:index' %}" class="text-xs bg-lime text-navy px-3 py-1.5 rounded-lg hover:bg-white transition font-bold shadow-sm flex items-center space-x-1">
+                                <span>⚙️</span>
+                                <span>Admin Console</span>
+                            </a>
                         {% endif %}
                         <form action="{% url 'logout' %}" method="post" class="inline">
                             {% csrf_token %}

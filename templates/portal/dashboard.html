@@ -5,6 +5,26 @@
 {% block content %}
 <section class="py-10 bg-offwhite min-h-[75vh]">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+
+        {% if user.is_staff %}
+            <!-- Admin Notice Banner -->
+            <div class="mb-8 p-5 bg-navy text-white rounded-2xl shadow-lg border-2 border-lime/40 flex flex-wrap justify-between items-center gap-4">
+                <div class="flex items-center space-x-4">
+                    <div class="w-12 h-12 rounded-xl bg-lime text-navy flex items-center justify-center text-2xl font-black shadow-inner">
+                        ⚙️
+                    </div>
+                    <div>
+                        <div class="inline-block px-2.5 py-0.5 rounded-full text-xs font-black uppercase tracking-wider bg-lime text-navy mb-1">Administrator Account</div>
+                        <h2 class="text-lg font-bold text-white">Looking for the Executive Admin Portal?</h2>
+                        <p class="text-xs text-gray-300">You are currently looking at the student-facing view. Open the Management Console to perform full CRUD on courses, lessons, users, and enrollments.</p>
+                    </div>
+                </div>
+                <a href="{% url 'admin:index' %}" class="bg-lime hover:bg-white text-navy font-extrabold text-sm px-5 py-3 rounded-xl transition shadow-md flex items-center space-x-2">
+                    <span>Go to Admin Management Console</span>
+                    <span>&rarr;</span>
+                </a>
+            </div>
+        {% endif %}
         
         <!-- Welcome Header -->
         <div class="bg-navy text-white rounded-2xl p-6 sm:p-8 mb-8 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-6">
