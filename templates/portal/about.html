@@ -1,0 +1,65 @@
+{% extends 'base.html' %}
+
+{% block title %}About Us — Capacity Connect{% endblock %}
+
+{% block content %}
+<section class="py-12 md:py-16 bg-offwhite">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+        <!-- Header -->
+        <div class="text-center mb-10">
+            <span class="inline-block px-3 py-1 rounded-full text-xs font-semibold bg-softgreen text-navy mb-3">
+                About the Initiative
+            </span>
+            <h1 class="text-3xl sm:text-4xl font-extrabold text-navy">About Capacity Connect</h1>
+            <p class="text-gray-600 mt-2 max-w-xl mx-auto">
+                A simple, robust digital learning platform designed for structured capacity enhancement.
+            </p>
+        </div>
+
+        <!-- Main Content Card -->
+        <div class="bg-white rounded-2xl border border-gray-200 p-8 shadow-sm space-y-6">
+            <div>
+                <h2 class="text-xl font-bold text-navy mb-2">Our Mission</h2>
+                <p class="text-gray-700 leading-relaxed text-sm sm:text-base">
+                    Capacity Connect is built with the primary goal of providing accessible digital training resources. In today's dynamic technical landscape, capacity building requires structured learning pathways, reliable progress monitoring, and continuous feedback.
+                </p>
+            </div>
+
+            <div class="border-t border-gray-100 pt-6">
+                <h2 class="text-xl font-bold text-navy mb-2">Key Principles</h2>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-4">
+                    <div class="p-4 bg-offwhite rounded-xl border border-gray-100">
+                        <h3 class="font-semibold text-navy text-sm">Clarity Over Complexity</h3>
+                        <p class="text-xs text-gray-600 mt-1">Straightforward course modules focused on essential skills without distracting noise.</p>
+                    </div>
+                    <div class="p-4 bg-offwhite rounded-xl border border-gray-100">
+                        <h3 class="font-semibold text-navy text-sm">Accountability</h3>
+                        <p class="text-xs text-gray-600 mt-1">Real-time lesson tracking allows learners to maintain steady momentum.</p>
+                    </div>
+                    <div class="p-4 bg-offwhite rounded-xl border border-gray-100">
+                        <h3 class="font-semibold text-navy text-sm">Actionable Feedback</h3>
+                        <p class="text-xs text-gray-600 mt-1">Student ratings and insights ensure iterative curriculum enhancement.</p>
+                    </div>
+                    <div class="p-4 bg-offwhite rounded-xl border border-gray-100">
+                        <h3 class="font-semibold text-navy text-sm">Modern Architecture</h3>
+                        <p class="text-xs text-gray-600 mt-1">Developed using standard Django architecture, relational MySQL storage, and responsive Tailwind styling.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="border-t border-gray-100 pt-6">
+                <h2 class="text-xl font-bold text-navy mb-2">Academic Context</h2>
+                <p class="text-gray-700 leading-relaxed text-sm">
+                    This system was developed as a semester project to demonstrate full-stack web development principles with Django, covering ORM relational persistence, session authentication, template inheritance, user progress tracking, and administrative controls.
+                </p>
+            </div>
+
+            <div class="pt-4 text-center">
+                <a href="{% url 'home' %}" class="inline-block bg-lime text-navy hover:bg-lime-dark font-semibold px-6 py-2.5 rounded-lg transition text-sm">
+                    Back to Home
+                </a>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

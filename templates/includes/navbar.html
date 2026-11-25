@@ -1,0 +1,45 @@
+<header class="bg-navy text-white shadow-md sticky top-0 z-50">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex justify-between items-center h-16">
+            <!-- Logo -->
+            <div class="flex items-center space-x-3">
+                <a href="{% url 'home' %}" class="flex items-center space-x-2">
+                    <span class="w-9 h-9 rounded-lg bg-lime flex items-center justify-center text-navy font-black text-xl shadow-inner">C</span>
+                    <span class="font-bold text-lg tracking-tight text-white">CAPACITY <span class="text-lime">CONNECT</span></span>
+                </a>
+            </div>
+
+            <!-- Navigation Links -->
+            <nav class="hidden md:flex items-center space-x-6 text-sm font-medium">
+                <a href="{% url 'home' %}" class="text-gray-200 hover:text-lime transition-colors">Home</a>
+                <a href="{% url 'about' %}" class="text-gray-200 hover:text-lime transition-colors">About</a>
+                <a href="{% url 'course_list' %}" class="text-gray-200 hover:text-lime transition-colors">Courses</a>
+                {% if user.is_authenticated %}
+                    <a href="{% url 'dashboard' %}" class="text-gray-200 hover:text-lime transition-colors">Dashboard</a>
+                    <a href="{% url 'my_learning' %}" class="text-gray-200 hover:text-lime transition-colors">My Learning</a>
+                {% endif %}
+            </nav>
+
+            <!-- User Actions -->
+            <div class="flex items-center space-x-4">
+                {% if user.is_authenticated %}
+                    <div class="flex items-center space-x-3">
+                        <span class="text-xs text-gray-300 hidden sm:inline-block">Signed in as <strong class="text-white">{{ user.username }}</strong></span>
+                        {% if user.is_staff %}
+                            <a href="{% url 'admin:index' %}" class="text-xs bg-navy-light text-lime border border-lime/30 px-2.5 py-1.5 rounded hover:bg-lime hover:text-navy transition font-semibold">Admin</a>
+                        {% endif %}
+                        <form action="{% url 'logout' %}" method="post" class="inline">
+                            {% csrf_token %}
+                            <button type="submit" class="text-xs bg-gray-700 hover:bg-gray-600 text-white px-3 py-1.5 rounded transition">Logout</button>
+                        </form>
+                    </div>
+                {% else %}
+                    <div class="flex items-center space-x-3">
+                        <a href="{% url 'login' %}" class="text-sm text-gray-200 hover:text-white font-medium transition">Login</a>
+                        <a href="{% url 'register' %}" class="text-sm bg-lime text-navy hover:bg-lime-dark font-semibold px-4 py-2 rounded-lg transition shadow-sm">Get Started</a>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</header>

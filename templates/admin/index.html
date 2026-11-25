@@ -1,0 +1,566 @@
+{% extends "admin/base_site.html" %}
+{% load i18n static %}
+
+{% block extrastyle %}
+{{ block.super }}
+<style>
+    /* Executive Admin Dashboard Grid & Cards */
+    .admin-dashboard-hero {
+        background: linear-gradient(135deg, #142D4E 0%, #1a3a63 100%);
+        color: #ffffff;
+        border-radius: 14px;
+        padding: 24px 28px;
+        margin-bottom: 24px;
+        box-shadow: 0 4px 12px rgba(20, 45, 78, 0.12);
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        align-items: center;
+        gap: 16px;
+    }
+
+    .admin-hero-title h1 {
+        font-size: 22px;
+        font-weight: 800;
+        margin: 0 0 6px 0;
+        letter-spacing: -0.02em;
+        color: #ffffff;
+    }
+
+    .admin-hero-title p {
+        font-size: 13px;
+        color: #cbd5e1;
+        margin: 0;
+    }
+
+    .admin-quick-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+
+    .admin-btn-action {
+        background: #D9F36B;
+        color: #142D4E !important;
+        font-weight: 700;
+        font-size: 12px;
+        padding: 8px 16px;
+        border-radius: 8px;
+        text-decoration: none !important;
+        transition: all 0.15s ease;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+    }
+
+    .admin-btn-action:hover {
+        background: #c5de55;
+        transform: translateY(-1px);
+    }
+
+    .admin-btn-secondary {
+        background: rgba(255, 255, 255, 0.12);
+        color: #ffffff !important;
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        font-weight: 600;
+        font-size: 12px;
+        padding: 8px 14px;
+        border-radius: 8px;
+        text-decoration: none !important;
+        transition: all 0.15s ease;
+    }
+
+    .admin-btn-secondary:hover {
+        background: rgba(255, 255, 255, 0.22);
+    }
+
+    /* KPI Metrics Grid */
+    .kpi-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+        gap: 16px;
+        margin-bottom: 24px;
+    }
+
+    .kpi-card {
+        background: #ffffff;
+        border: 1px solid #e2e8f0;
+        border-radius: 12px;
+        padding: 18px 20px;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+        position: relative;
+        overflow: hidden;
+        transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .kpi-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 10px rgba(0, 0, 0, 0.06);
+    }
+
+    .kpi-card-accent {
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 3px;
+        background: #142D4E;
+    }
+
+    .kpi-card-accent.accent-lime { background: #D9F36B; }
+    .kpi-card-accent.accent-green { background: #10b981; }
+    .kpi-card-accent.accent-amber { background: #f59e0b; }
+    .kpi-card-accent.accent-blue { background: #3b82f6; }
+    .kpi-card-accent.accent-purple { background: #8b5cf6; }
+
+    .kpi-label {
+        font-size: 11px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        color: #64748b;
+        margin-bottom: 8px;
+    }
+
+    .kpi-value {
+        font-size: 26px;
+        font-weight: 800;
+        color: #142D4E;
+        line-height: 1;
+        margin-bottom: 4px;
+    }
+
+    .kpi-desc {
+        font-size: 11px;
+        color: #94a3b8;
+    }
+
+    /* Main Content Two Columns */
+    .dashboard-columns {
+        display: grid;
+        grid-template-columns: 2fr 1fr;
+        gap: 24px;
+    }
+
+    @media (max-width: 1024px) {
+        .dashboard-columns {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    .dash-panel {
+        background: #ffffff;
+        border: 1px solid #e2e8f0;
+        border-radius: 12px;
+        overflow: hidden;
+        margin-bottom: 24px;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+    }
+
+    .dash-panel-header {
+        padding: 14px 20px;
+        background: #ffffff;
+        border-bottom: 1px solid #f1f5f9;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .dash-panel-title {
+        font-size: 14px;
+        font-weight: 700;
+        color: #142D4E;
+        margin: 0;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .dash-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 12px;
+    }
+
+    .dash-table th {
+        background: #f8fafc;
+        color: #475569;
+        font-weight: 600;
+        text-transform: uppercase;
+        font-size: 10px;
+        letter-spacing: 0.05em;
+        padding: 10px 16px;
+        text-align: left;
+        border-bottom: 1px solid #e2e8f0;
+    }
+
+    .dash-table td {
+        padding: 11px 16px;
+        border-bottom: 1px solid #f1f5f9;
+        color: #334155;
+    }
+
+    .dash-table tr:last-child td {
+        border-bottom: none;
+    }
+
+    .dash-table tr:hover td {
+        background: #f8fafc;
+    }
+
+    /* Status Badge */
+    .badge-status {
+        display: inline-block;
+        padding: 2px 7px;
+        border-radius: 9999px;
+        font-size: 10px;
+        font-weight: 700;
+    }
+
+    .badge-completed {
+        background: #ecfdf5;
+        color: #065f46;
+        border: 1px solid #a7f3d0;
+    }
+
+    .badge-learning {
+        background: #eff6ff;
+        color: #1e40af;
+        border: 1px solid #bfdbfe;
+    }
+
+    /* App Model Cards in Right Column */
+    .model-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 12px 18px;
+        border-bottom: 1px solid #f1f5f9;
+        font-size: 13px;
+    }
+
+    .model-row:last-child {
+        border-bottom: none;
+    }
+
+    .model-name {
+        font-weight: 600;
+        color: #142D4E;
+        text-decoration: none;
+    }
+
+    .model-name:hover {
+        color: #0f766e;
+    }
+
+    .model-actions {
+        display: flex;
+        gap: 6px;
+    }
+
+    .btn-add-mini {
+        background: #f1f5f9;
+        color: #142D4E;
+        font-weight: 700;
+        font-size: 11px;
+        padding: 3px 8px;
+        border-radius: 4px;
+        text-decoration: none;
+        border: 1px solid #e2e8f0;
+    }
+
+    .btn-add-mini:hover {
+        background: #D9F36B;
+    }
+
+    .btn-view-mini {
+        background: #ffffff;
+        color: #64748b;
+        font-weight: 600;
+        font-size: 11px;
+        padding: 3px 8px;
+        border-radius: 4px;
+        text-decoration: none;
+        border: 1px solid #e2e8f0;
+    }
+
+    .btn-view-mini:hover {
+        color: #142D4E;
+        background: #f8fafc;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div id="content-main">
+
+    <!-- Top Executive Header -->
+    <div class="admin-dashboard-hero">
+        <div class="admin-hero-title">
+            <h1>Executive Management Console</h1>
+            <p>Welcome, <strong>{{ user.username }}</strong>. Real-time portal metrics, student activities, and database CRUD operations.</p>
+        </div>
+        <div class="admin-quick-actions">
+            <a href="{% url 'admin:portal_course_add' %}" class="admin-btn-action">
+                <span>+</span> Add Course
+            </a>
+            <a href="{% url 'admin:portal_lesson_add' %}" class="admin-btn-secondary">
+                <span>+</span> Add Lesson
+            </a>
+            <a href="{% url 'admin:portal_enrollment_changelist' %}" class="admin-btn-secondary">
+                Enrollments
+            </a>
+            <a href="{% url 'admin:portal_feedback_changelist' %}" class="admin-btn-secondary">
+                Reviews
+            </a>
+        </div>
+    </div>
+
+    <!-- 6 KPI Metric Cards -->
+    <div class="kpi-grid">
+        <div class="kpi-card">
+            <div class="kpi-card-accent"></div>
+            <div class="kpi-label">Registered Students</div>
+            <div class="kpi-value">{{ total_students }}</div>
+            <div class="kpi-desc">Active learner accounts</div>
+        </div>
+
+        <div class="kpi-card">
+            <div class="kpi-card-accent accent-lime"></div>
+            <div class="kpi-label">Published Courses</div>
+            <div class="kpi-value">{{ total_courses }}</div>
+            <div class="kpi-desc">Verified learning programs</div>
+        </div>
+
+        <div class="kpi-card">
+            <div class="kpi-card-accent accent-blue"></div>
+            <div class="kpi-label">Curriculum Lessons</div>
+            <div class="kpi-value">{{ total_lessons }}</div>
+            <div class="kpi-desc">Text-based modules</div>
+        </div>
+
+        <div class="kpi-card">
+            <div class="kpi-card-accent accent-purple"></div>
+            <div class="kpi-label">Total Enrollments</div>
+            <div class="kpi-value">{{ total_enrollments }}</div>
+            <div class="kpi-desc">Course registrations</div>
+        </div>
+
+        <div class="kpi-card">
+            <div class="kpi-card-accent accent-green"></div>
+            <div class="kpi-label">Completion Rate</div>
+            <div class="kpi-value">{{ completion_rate }}%</div>
+            <div class="kpi-desc">{{ completed_enrollments }} finished programs</div>
+        </div>
+
+        <div class="kpi-card">
+            <div class="kpi-card-accent accent-amber"></div>
+            <div class="kpi-label">Average Rating</div>
+            <div class="kpi-value">★ {{ avg_rating }}</div>
+            <div class="kpi-desc">{{ total_feedbacks }} verified reviews</div>
+        </div>
+    </div>
+
+    <!-- Two-Column Executive Layout -->
+    <div class="dashboard-columns">
+        
+        <!-- Left Column: Real-Time Operational Monitoring -->
+        <div>
+            
+            <!-- Recent Enrollments Panel -->
+            <div class="dash-panel">
+                <div class="dash-panel-header">
+                    <h2 class="dash-panel-title">Recent Student Enrollments</h2>
+                    <a href="{% url 'admin:portal_enrollment_changelist' %}" style="font-size: 11px; font-weight: 700; color: #142D4E; text-decoration: none;">
+                        View All ({{ total_enrollments }}) &rarr;
+                    </a>
+                </div>
+                {% if recent_enrollments %}
+                    <table class="dash-table">
+                        <thead>
+                            <tr>
+                                <th>Student</th>
+                                <th>Course</th>
+                                <th>Date Enrolled</th>
+                                <th>Status</th>
+                                <th style="text-align: right;">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for enr in recent_enrollments %}
+                                <tr>
+                                    <td>
+                                        <strong style="color: #142D4E;">{{ enr.user.username }}</strong>
+                                        <span style="display: block; font-size: 10px; color: #94a3b8;">{{ enr.user.email|default:"No email" }}</span>
+                                    </td>
+                                    <td>
+                                        <a href="{% url 'admin:portal_course_change' enr.course.pk %}" style="color: #142D4E; font-weight: 500; text-decoration: none;">
+                                            {{ enr.course.title|truncatechars:32 }}
+                                        </a>
+                                    </td>
+                                    <td>{{ enr.enrolled_at|date:"M d, Y" }}</td>
+                                    <td>
+                                        {% if enr.completed %}
+                                            <span class="badge-status badge-completed">&check; Completed</span>
+                                        {% else %}
+                                            <span class="badge-status badge-learning">In Progress</span>
+                                        {% endif %}
+                                    </td>
+                                    <td style="text-align: right;">
+                                        <a href="{% url 'admin:portal_enrollment_change' enr.pk %}" class="btn-view-mini">Manage</a>
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                {% else %}
+                    <p style="padding: 24px; text-align: center; font-size: 12px; color: #94a3b8; margin: 0;">No student enrollments registered yet.</p>
+                {% endif %}
+            </div>
+
+            <!-- Recent Feedback Panel -->
+            <div class="dash-panel">
+                <div class="dash-panel-header">
+                    <h2 class="dash-panel-title">Recent Student Feedback & Ratings</h2>
+                    <a href="{% url 'admin:portal_feedback_changelist' %}" style="font-size: 11px; font-weight: 700; color: #142D4E; text-decoration: none;">
+                        View All ({{ total_feedbacks }}) &rarr;
+                    </a>
+                </div>
+                {% if recent_feedbacks %}
+                    <table class="dash-table">
+                        <thead>
+                            <tr>
+                                <th>Student</th>
+                                <th>Course</th>
+                                <th>Rating</th>
+                                <th>Comment</th>
+                                <th>Date</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for fb in recent_feedbacks %}
+                                <tr>
+                                    <td><strong>{{ fb.user.username }}</strong></td>
+                                    <td>{{ fb.course.title|truncatechars:28 }}</td>
+                                    <td>
+                                        <span style="color: #f59e0b; font-weight: 700;">★ {{ fb.rating }}/5</span>
+                                    </td>
+                                    <td style="color: #64748b; font-style: italic;">
+                                        {{ fb.comment|default:"No comment provided"|truncatechars:45 }}
+                                    </td>
+                                    <td>{{ fb.created_at|date:"M d, Y" }}</td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                {% else %}
+                    <p style="padding: 24px; text-align: center; font-size: 12px; color: #94a3b8; margin: 0;">No reviews submitted yet.</p>
+                {% endif %}
+            </div>
+
+        </div>
+
+        <!-- Right Column: Database Records Management (CRUD Access) -->
+        <div>
+            
+            <!-- Quick Database CRUD Navigation -->
+            <div class="dash-panel">
+                <div class="dash-panel-header">
+                    <h2 class="dash-panel-title">Portal Database Tables</h2>
+                    <span style="font-size: 11px; font-weight: 700; background: #E7EEE8; color: #142D4E; padding: 2px 7px; border-radius: 4px;">CRUD</span>
+                </div>
+                
+                <div class="model-row">
+                    <a href="{% url 'admin:portal_course_changelist' %}" class="model-name">Courses (Programs)</a>
+                    <div class="model-actions">
+                        <a href="{% url 'admin:portal_course_add' %}" class="btn-add-mini">+ Add</a>
+                        <a href="{% url 'admin:portal_course_changelist' %}" class="btn-view-mini">Manage</a>
+                    </div>
+                </div>
+
+                <div class="model-row">
+                    <a href="{% url 'admin:portal_lesson_changelist' %}" class="model-name">Curriculum Lessons</a>
+                    <div class="model-actions">
+                        <a href="{% url 'admin:portal_lesson_add' %}" class="btn-add-mini">+ Add</a>
+                        <a href="{% url 'admin:portal_lesson_changelist' %}" class="btn-view-mini">Manage</a>
+                    </div>
+                </div>
+
+                <div class="model-row">
+                    <a href="{% url 'admin:portal_enrollment_changelist' %}" class="model-name">Enrollments</a>
+                    <div class="model-actions">
+                        <a href="{% url 'admin:portal_enrollment_add' %}" class="btn-add-mini">+ Add</a>
+                        <a href="{% url 'admin:portal_enrollment_changelist' %}" class="btn-view-mini">Manage</a>
+                    </div>
+                </div>
+
+                <div class="model-row">
+                    <a href="{% url 'admin:portal_lessonprogress_changelist' %}" class="model-name">Lesson Progress</a>
+                    <div class="model-actions">
+                        <a href="{% url 'admin:portal_lessonprogress_changelist' %}" class="btn-view-mini">Manage</a>
+                    </div>
+                </div>
+
+                <div class="model-row">
+                    <a href="{% url 'admin:portal_feedback_changelist' %}" class="model-name">Course Feedback</a>
+                    <div class="model-actions">
+                        <a href="{% url 'admin:portal_feedback_changelist' %}" class="btn-view-mini">Manage</a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- User & Security Management -->
+            <div class="dash-panel">
+                <div class="dash-panel-header">
+                    <h2 class="dash-panel-title">User Accounts & Security</h2>
+                </div>
+
+                <div class="model-row">
+                    <a href="{% url 'admin:auth_user_changelist' %}" class="model-name">Users (Accounts)</a>
+                    <div class="model-actions">
+                        <a href="{% url 'admin:auth_user_add' %}" class="btn-add-mini">+ Add</a>
+                        <a href="{% url 'admin:auth_user_changelist' %}" class="btn-view-mini">Manage</a>
+                    </div>
+                </div>
+
+                <div class="model-row">
+                    <a href="{% url 'admin:auth_group_changelist' %}" class="model-name">Permission Groups</a>
+                    <div class="model-actions">
+                        <a href="{% url 'admin:auth_group_add' %}" class="btn-add-mini">+ Add</a>
+                        <a href="{% url 'admin:auth_group_changelist' %}" class="btn-view-mini">Manage</a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Recent Admin Activity Log -->
+            <div class="dash-panel">
+                <div class="dash-panel-header">
+                    <h2 class="dash-panel-title">Recent Admin Actions</h2>
+                </div>
+                <div style="padding: 14px 18px;">
+                    {% load log %}
+                    {% get_admin_log 6 as admin_log for_user user %}
+                    {% if admin_log %}
+                        <ul style="list-style: none; padding: 0; margin: 0; font-size: 11px;">
+                            {% for entry in admin_log %}
+                                <li style="padding: 6px 0; border-bottom: 1px solid #f1f5f9; display: flex; justify-content: space-between; align-items: center;">
+                                    <div>
+                                        <span style="font-weight: 700; color: #142D4E;">{{ entry.object_repr }}</span>
+                                        <span style="display: block; color: #94a3b8; font-size: 10px;">{{ entry.content_type }}</span>
+                                    </div>
+                                    <span style="font-size: 10px; color: #64748b;">{{ entry.action_time|date:"H:i, M d" }}</span>
+                                </li>
+                            {% endfor %}
+                        </ul>
+                    {% else %}
+                        <p style="font-size: 11px; color: #94a3b8; margin: 0;">No recent actions logged yet.</p>
+                    {% endif %}
+                </div>
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+{% endblock %}

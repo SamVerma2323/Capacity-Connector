@@ -1,0 +1,26 @@
+databases:
+  - name: capacity-connect-db
+    plan: free
+    databaseName: capacity_connect
+    user: capacity_user
+
+services:
+  - type: web
+    name: capacity-connect
+    plan: free
+    runtime: python
+    buildCommand: "./build.sh"
+    startCommand: "gunicorn capacity_connect.wsgi:application"
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: capacity-connect-db
+          property: connectionString
+      - key: SECRET_KEY
+        generateValue: true
+      - key: DEBUG
+        value: "False"
+      - key: ALLOWED_HOSTS
+        value: ".onrender.com"
+      - key: PYTHON_VERSION
+        value: "3.12.8"

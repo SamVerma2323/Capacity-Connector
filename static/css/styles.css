@@ -1,0 +1,10 @@
+/* Custom styles for Capacity Connect */
+body {
+    background-color: #F7F8F5;
+    color: #1f2937;
+}
+
+/* Custom scrollbar and smooth transitions */
+html {
+    scroll-behavior: smooth;
+}
