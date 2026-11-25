@@ -1,13 +1,27 @@
 from django.core.management.base import BaseCommand
+from django.contrib.auth.models import User
 from portal.models import Course, Lesson
 
 
 class Command(BaseCommand):
-    help = 'Seeds realistic sample courses and lessons into MySQL database'
+    help = 'Seeds realistic sample courses, lessons, and default admin into database'
 
     def handle(self, *args, **options):
+        # 1. Ensure default admin superuser exists
+        admin_user = User.objects.filter(username='admin').first()
+        if not admin_user:
+            User.objects.create_superuser('admin', 'admin@example.com', 'admin123')
+            self.stdout.write(self.style.SUCCESS("Created default superuser: admin / admin123"))
+        else:
+            admin_user.is_staff = True
+            admin_user.is_superuser = True
+            admin_user.set_password('admin123')
+            admin_user.save()
+            self.stdout.write(self.style.SUCCESS("Verified admin superuser exists: admin / admin123"))
+
+        # 2. Seed courses if none exist
         if Course.objects.exists():
-            self.stdout.write(self.style.WARNING("Courses already exist in database. Skipping seed."))
+            self.stdout.write(self.style.WARNING("Courses already exist in database. Skipping course seed."))
             return
 
         courses_data = [
