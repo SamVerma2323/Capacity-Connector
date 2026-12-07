@@ -38,8 +38,6 @@ if _render_host and _render_host not in ALLOWED_HOSTS:
     ALLOWED_HOSTS.append(_render_host)
 
 
-# Application definition
-
 INSTALLED_APPS = [
     'django.contrib.admin',
     'django.contrib.auth',
@@ -82,7 +80,6 @@ WSGI_APPLICATION = 'capacity_connect.wsgi.application'
 
 
 # Database
-# Supports: PostgreSQL (Render), MySQL (local), SQLite (fallback)
 # Render sets DATABASE_URL automatically when you add a PostgreSQL service
 import dj_database_url
 
@@ -139,7 +136,7 @@ AUTH_PASSWORD_VALIDATORS = [
 
 LANGUAGE_CODE = 'en-us'
 
-TIME_ZONE = 'UTC'
+TIME_ZONE = 'Asia/Kolkata'
 
 USE_I18N = True
 

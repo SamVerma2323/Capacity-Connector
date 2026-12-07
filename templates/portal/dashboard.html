@@ -71,6 +71,69 @@
             </div>
         </div>
 
+        <!-- Learning Summary & Recent Activity -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-5 mb-8">
+            <div class="bg-white p-5 rounded-xl border border-gray-200 shadow-sm flex flex-col justify-between">
+                <div>
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs text-gray-500 font-semibold uppercase">Overall Completion</span>
+                        <span class="text-xs font-bold text-navy bg-softgreen px-2.5 py-0.5 rounded-full">
+                            {{ overall_completion_rate }}%
+                        </span>
+                    </div>
+                    <p class="text-sm font-bold text-navy mt-2">
+                        {{ completed_courses_count }} of {{ total_enrolled }} Enrolled Courses Completed
+                    </p>
+                    <p class="text-xs text-gray-500 mt-0.5">
+                        {{ in_progress_courses_count }} course{{ in_progress_courses_count|pluralize }} currently in progress
+                    </p>
+                </div>
+                <div class="mt-4 w-full bg-gray-100 rounded-full h-2">
+                    <div class="bg-navy h-2 rounded-full transition-all duration-300" style="width: {{ overall_completion_rate }}%;"></div>
+                </div>
+            </div>
+
+            <div class="bg-white p-5 rounded-xl border border-gray-200 shadow-sm flex flex-col justify-between">
+                <div>
+                    <span class="text-xs text-gray-500 font-semibold uppercase block">Recent Learning Activity</span>
+                    {% if last_lesson_progress %}
+                        <p class="text-sm font-bold text-navy mt-2 line-clamp-1">
+                            {{ last_lesson_progress.lesson.title }}
+                        </p>
+                        <p class="text-xs text-gray-600 mt-0.5 line-clamp-1">
+                            Course: {{ last_lesson_progress.lesson.course.title }}
+                        </p>
+                        <p class="text-[11px] text-gray-400 mt-1">
+                            Completed on {{ last_lesson_progress.completed_at|date:"M d, Y, h:i A" }}
+                        </p>
+                    {% elif latest_enrollment %}
+                        <p class="text-sm font-bold text-navy mt-2 line-clamp-1">
+                            Enrolled in {{ latest_enrollment.course.title }}
+                        </p>
+                        <p class="text-[11px] text-gray-400 mt-1">
+                            Enrolled on {{ latest_enrollment.enrolled_at|date:"M d, Y, h:i A" }}
+                        </p>
+                    {% else %}
+                        <p class="text-sm font-semibold text-gray-700 mt-2">No recent learning activity yet</p>
+                        <p class="text-xs text-gray-500 mt-0.5">Enroll in a course and complete your first lesson to track activity here.</p>
+                    {% endif %}
+                </div>
+                {% if last_lesson_progress %}
+                    <div class="mt-3 pt-2 border-t border-gray-100">
+                        <a href="{% url 'lesson_detail' last_lesson_progress.lesson.course.pk last_lesson_progress.lesson.pk %}" class="text-xs font-bold text-navy hover:underline">
+                            Revisit Last Lesson &rarr;
+                        </a>
+                    </div>
+                {% elif latest_enrollment %}
+                    <div class="mt-3 pt-2 border-t border-gray-100">
+                        <a href="{% url 'course_detail' latest_enrollment.course.pk %}" class="text-xs font-bold text-navy hover:underline">
+                            Go to Course &rarr;
+                        </a>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+
         <!-- Enrolled Courses Section -->
         <div class="space-y-6">
             <div class="flex items-center justify-between">

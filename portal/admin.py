@@ -1,13 +1,57 @@
 from django.contrib import admin
+from django.core.exceptions import PermissionDenied
+from django.urls import path
 from django.utils.html import format_html
 from django.db.models import Avg
-from django.contrib.auth.models import User
+from django.contrib.auth.models import User, Group
 from .models import Course, Lesson, Enrollment, LessonProgress, Feedback
 
 # Custom Admin Site Branding
 admin.site.site_header = "CAPACITY CONNECT — Management Console"
 admin.site.site_title = "Capacity Connect Admin"
 admin.site.index_title = "Portal Administration & Executive Dashboard"
+
+# Remove Groups tab completely from Django Admin (preserves DB records and auth)
+if admin.site.is_registered(Group):
+    admin.site.unregister(Group)
+
+# Replace default User admin with strict read-only view (no add, edit, delete, or password access)
+if admin.site.is_registered(User):
+    admin.site.unregister(User)
+
+
+@admin.register(User)
+class RestrictedUserAdmin(admin.ModelAdmin):
+    list_display = ('username', 'email', 'first_name', 'last_name', 'is_staff', 'is_active', 'date_joined')
+    list_filter = ('is_active', 'is_staff')
+    search_fields = ('username', 'email', 'first_name', 'last_name')
+    ordering = ('-date_joined',)
+    fields = ('username', 'first_name', 'last_name', 'email', 'is_active', 'is_staff', 'date_joined', 'last_login')
+    readonly_fields = ('username', 'first_name', 'last_name', 'email', 'is_active', 'is_staff', 'date_joined', 'last_login')
+
+    def has_add_permission(self, request):
+        return False
+
+    def has_change_permission(self, request, obj=None):
+        return False
+
+    def has_delete_permission(self, request, obj=None):
+        return False
+
+    def has_view_permission(self, request, obj=None):
+        return bool(request.user and request.user.is_active and request.user.is_staff)
+
+    def get_actions(self, request):
+        return {}
+
+    def get_urls(self):
+        def deny_password_access(request, *args, **kwargs):
+            raise PermissionDenied("Administrator access to user password management is disabled.")
+
+        custom_urls = [
+            path('<path:object_id>/password/', self.admin_site.admin_view(deny_password_access), name='auth_user_password_change'),
+        ]
+        return custom_urls + super().get_urls()
 
 
 # ==============================================================================
@@ -157,7 +201,6 @@ class EnrollmentAdmin(admin.ModelAdmin):
     list_editable = ('completed',)
     list_filter = ('completed', 'enrolled_at', 'course')
     search_fields = ('user__username', 'user__email', 'course__title')
-    date_hierarchy = 'enrolled_at'
     ordering = ('-enrolled_at',)
 
 

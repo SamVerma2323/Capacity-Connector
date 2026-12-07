@@ -307,12 +307,6 @@
             <a href="{% url 'admin:portal_lesson_add' %}" class="admin-btn-secondary">
                 <span>+</span> Add Lesson
             </a>
-            <a href="{% url 'admin:portal_enrollment_changelist' %}" class="admin-btn-secondary">
-                Enrollments
-            </a>
-            <a href="{% url 'admin:portal_feedback_changelist' %}" class="admin-btn-secondary">
-                Reviews
-            </a>
         </div>
     </div>
 
@@ -398,7 +392,7 @@
                                             {{ enr.course.title|truncatechars:32 }}
                                         </a>
                                     </td>
-                                    <td>{{ enr.enrolled_at|date:"M d, Y" }}</td>
+                                    <td>{{ enr.enrolled_at|date:"M d, Y, h:i A" }}</td>
                                     <td>
                                         {% if enr.completed %}
                                             <span class="badge-status badge-completed">&check; Completed</span>
@@ -448,7 +442,7 @@
                                     <td style="color: #64748b; font-style: italic;">
                                         {{ fb.comment|default:"No comment provided"|truncatechars:45 }}
                                     </td>
-                                    <td>{{ fb.created_at|date:"M d, Y" }}</td>
+                                    <td>{{ fb.created_at|date:"M d, Y, h:i A" }}</td>
                                 </tr>
                             {% endfor %}
                         </tbody>
@@ -509,25 +503,17 @@
                 </div>
             </div>
 
-            <!-- User & Security Management -->
+            <!-- Student & User Directory (Read-Only) -->
             <div class="dash-panel">
                 <div class="dash-panel-header">
-                    <h2 class="dash-panel-title">User Accounts & Security</h2>
+                    <h2 class="dash-panel-title">User Directory</h2>
+                    <span style="font-size: 11px; font-weight: 700; background: #f1f5f9; color: #475569; padding: 2px 7px; border-radius: 4px;">Read-Only</span>
                 </div>
 
                 <div class="model-row">
                     <a href="{% url 'admin:auth_user_changelist' %}" class="model-name">Users (Accounts)</a>
                     <div class="model-actions">
-                        <a href="{% url 'admin:auth_user_add' %}" class="btn-add-mini">+ Add</a>
-                        <a href="{% url 'admin:auth_user_changelist' %}" class="btn-view-mini">Manage</a>
-                    </div>
-                </div>
-
-                <div class="model-row">
-                    <a href="{% url 'admin:auth_group_changelist' %}" class="model-name">Permission Groups</a>
-                    <div class="model-actions">
-                        <a href="{% url 'admin:auth_group_add' %}" class="btn-add-mini">+ Add</a>
-                        <a href="{% url 'admin:auth_group_changelist' %}" class="btn-view-mini">Manage</a>
+                        <a href="{% url 'admin:auth_user_changelist' %}" class="btn-view-mini">View</a>
                     </div>
                 </div>
             </div>
@@ -548,7 +534,7 @@
                                         <span style="font-weight: 700; color: #142D4E;">{{ entry.object_repr }}</span>
                                         <span style="display: block; color: #94a3b8; font-size: 10px;">{{ entry.content_type }}</span>
                                     </div>
-                                    <span style="font-size: 10px; color: #64748b;">{{ entry.action_time|date:"H:i, M d" }}</span>
+                                    <span style="font-size: 10px; color: #64748b;">{{ entry.action_time|date:"h:i A, M d" }}</span>
                                 </li>
                             {% endfor %}
                         </ul>

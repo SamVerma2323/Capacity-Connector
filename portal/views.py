@@ -8,10 +8,7 @@ from django.db.models import Q, Avg
 from .models import Course, Lesson, Enrollment, LessonProgress, Feedback
 from .forms import RegisterForm, StyledLoginForm, FeedbackForm
 
-
-# ==========================================
 # Public Views
-# ==========================================
 
 def home(request):
     featured_courses = Course.objects.all()[:3]
@@ -61,6 +58,26 @@ def course_list(request):
     })
 
 
+def _get_next_incomplete_course(user, current_course):
+    """Return the next enrolled course for this user that is not yet completed."""
+    other_enrollments = (
+        Enrollment.objects.filter(user=user, completed=False)
+        .exclude(course=current_course)
+        .select_related('course')
+        .order_by('enrolled_at')
+    )
+    for enr in other_enrollments:
+        total = enr.course.lessons.count()
+        done = LessonProgress.objects.filter(
+            user=user,
+            lesson__course=enr.course,
+            completed=True,
+        ).count()
+        if total == 0 or done < total:
+            return enr.course
+    return None
+
+
 def course_detail(request, pk):
     course = get_object_or_404(Course, pk=pk)
     lessons = course.lessons.all().order_by('order')
@@ -68,6 +85,8 @@ def course_detail(request, pk):
     avg_rating = feedbacks.aggregate(Avg('rating'))['rating__avg']
 
     is_enrolled = False
+    is_course_completed = False
+    next_incomplete_course = None
     user_progress_count = 0
     progress_percentage = 0
 
@@ -84,6 +103,9 @@ def course_detail(request, pk):
                 ).count()
                 user_progress_count = completed_count
                 progress_percentage = int((completed_count / total_lessons) * 100)
+                if completed_count == total_lessons:
+                    is_course_completed = True
+                    next_incomplete_course = _get_next_incomplete_course(request.user, course)
 
     return render(request, 'portal/course_detail.html', {
         'course': course,
@@ -91,6 +113,8 @@ def course_detail(request, pk):
         'feedbacks': feedbacks,
         'avg_rating': round(avg_rating, 1) if avg_rating else None,
         'is_enrolled': is_enrolled,
+        'is_course_completed': is_course_completed,
+        'next_incomplete_course': next_incomplete_course,
         'user_progress_count': user_progress_count,
         'progress_percentage': progress_percentage,
     })
@@ -223,11 +247,27 @@ def dashboard_view(request):
         completed=True
     ).count()
 
+    total_enrolled = enrollments.count()
+    in_progress_courses_count = max(0, total_enrolled - total_completed_courses)
+    overall_completion_rate = int((total_completed_courses / total_enrolled) * 100) if total_enrolled > 0 else 0
+
+    last_lesson_progress = (
+        LessonProgress.objects.filter(user=request.user, completed=True, completed_at__isnull=False)
+        .select_related('lesson', 'lesson__course')
+        .order_by('-completed_at')
+        .first()
+    )
+    latest_enrollment = enrollments.first()
+
     context = {
         'enrolled_data': enrolled_data,
-        'total_enrolled': enrollments.count(),
+        'total_enrolled': total_enrolled,
         'completed_courses_count': total_completed_courses,
+        'in_progress_courses_count': in_progress_courses_count,
+        'overall_completion_rate': overall_completion_rate,
         'total_lessons_completed': total_lessons_completed,
+        'last_lesson_progress': last_lesson_progress,
+        'latest_enrollment': latest_enrollment,
     }
     return render(request, 'portal/dashboard.html', context)
 
@@ -312,6 +352,8 @@ def lesson_detail(request, course_id, lesson_id):
 
     total_lessons = len(all_lessons)
     progress_percentage = int((len(completed_lesson_ids) / total_lessons) * 100) if total_lessons > 0 else 0
+    is_course_completed = total_lessons > 0 and len(completed_lesson_ids) == total_lessons
+    next_incomplete_course = _get_next_incomplete_course(request.user, course) if is_course_completed else None
 
     return render(request, 'portal/lesson_detail.html', {
         'course': course,
@@ -322,6 +364,8 @@ def lesson_detail(request, course_id, lesson_id):
         'is_completed': is_completed,
         'completed_lesson_ids': completed_lesson_ids,
         'progress_percentage': progress_percentage,
+        'is_course_completed': is_course_completed,
+        'next_incomplete_course': next_incomplete_course,
     })
 
 
@@ -356,7 +400,7 @@ def toggle_lesson_progress(request, course_id, lesson_id):
     if total_lessons > 0 and completed_count == total_lessons:
         enrollment.completed = True
         enrollment.save(update_fields=['completed'])
-        messages.success(request, f"Congratulations! You have completed all lessons in '{course.title}'!")
+        messages.success(request, "Congratulations! You've successfully completed this course.")
     else:
         if enrollment.completed:
             enrollment.completed = False
