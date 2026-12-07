@@ -25,7 +25,7 @@
                 {% if user.is_authenticated %}
                     <div class="flex items-center space-x-3">
                         <span class="text-xs text-gray-300 hidden sm:inline-block">Signed in as <strong class="text-white">{{ user.username }}</strong></span>
-                        {% if user.is_staff %}
+                        {% if user.is_superuser %}
                             <a href="{% url 'admin:index' %}" class="text-xs bg-lime text-navy px-3 py-1.5 rounded-lg hover:bg-white transition font-bold shadow-sm flex items-center space-x-1">
                                 <span>⚙️</span>
                                 <span>Admin Console</span>

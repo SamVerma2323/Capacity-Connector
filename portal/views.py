@@ -145,7 +145,7 @@ def register_view(request):
 
 def login_view(request):
     if request.user.is_authenticated:
-        if request.user.is_staff or request.user.is_superuser:
+        if request.user.is_superuser:
             return redirect('admin:index')
         return redirect('dashboard')
 
@@ -159,7 +159,7 @@ def login_view(request):
             messages.success(request, f"Welcome back, {user.first_name or user.username}!")
             if request.POST.get('next'):
                 return redirect(request.POST.get('next'))
-            if user.is_staff or user.is_superuser:
+            if user.is_superuser:
                 return redirect('admin:index')
             return redirect('dashboard')
         else:

@@ -22,12 +22,12 @@ if admin.site.is_registered(User):
 
 @admin.register(User)
 class RestrictedUserAdmin(admin.ModelAdmin):
-    list_display = ('username', 'email', 'first_name', 'last_name', 'is_staff', 'is_active', 'date_joined')
-    list_filter = ('is_active', 'is_staff')
+    list_display = ('username', 'email', 'first_name', 'last_name', 'is_active', 'date_joined')
+    list_filter = ('is_active',)
     search_fields = ('username', 'email', 'first_name', 'last_name')
     ordering = ('-date_joined',)
-    fields = ('username', 'first_name', 'last_name', 'email', 'is_active', 'is_staff', 'date_joined', 'last_login')
-    readonly_fields = ('username', 'first_name', 'last_name', 'email', 'is_active', 'is_staff', 'date_joined', 'last_login')
+    fields = ('username', 'first_name', 'last_name', 'email', 'is_active', 'date_joined', 'last_login')
+    readonly_fields = ('username', 'first_name', 'last_name', 'email', 'is_active', 'date_joined', 'last_login')
 
     def has_add_permission(self, request):
         return False
@@ -39,7 +39,7 @@ class RestrictedUserAdmin(admin.ModelAdmin):
         return False
 
     def has_view_permission(self, request, obj=None):
-        return bool(request.user and request.user.is_active and request.user.is_staff)
+        return bool(request.user and request.user.is_active and request.user.is_superuser)
 
     def get_actions(self, request):
         return {}
@@ -61,7 +61,7 @@ original_admin_index = admin.site.index
 
 
 def professional_admin_index(request, extra_context=None):
-    total_students = User.objects.filter(is_staff=False).count()
+    total_students = User.objects.filter(is_superuser=False).count()
     total_courses = Course.objects.count()
     total_lessons = Lesson.objects.count()
     total_enrollments = Enrollment.objects.count()

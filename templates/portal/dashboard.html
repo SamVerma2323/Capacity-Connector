@@ -6,7 +6,7 @@
 <section class="py-10 bg-offwhite min-h-[75vh]">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
 
-        {% if user.is_staff %}
+        {% if user.is_superuser %}
             <!-- Admin Notice Banner -->
             <div class="mb-8 p-5 bg-navy text-white rounded-2xl shadow-lg border-2 border-lime/40 flex flex-wrap justify-between items-center gap-4">
                 <div class="flex items-center space-x-4">
